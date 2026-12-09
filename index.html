@@ -12,7 +12,7 @@
       --bg-dark: #0e1118;
 	  --bg-light: #fff4f3;
       --bg-sidebar-dark: #171c26;
-	  --bg-sidebar-light: #fefbf7d9;
+	  --bg-sidebar-light: #fefbf7;
       --bg-card: #ffcdc97d;
       --border: #bc8984;
       --text: #c96353;
@@ -43,13 +43,6 @@
 	  font-size: 1em;
     }
 	
-	code {
-		padding: 3px;
-		border:1px solid var(--brand);
-		font-size: 1em;
-		background: var(--bg-light)
-	}
-
     /* Scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
@@ -935,26 +928,37 @@
     }
 
     .setup-steps li {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       line-height: 1.45;
-      margin-bottom: 10px;
-      color: var(--text-muted);
+      margin-bottom: 12px;
+      color: var(--text);
       position: relative;
-      padding-left: 20px;
+      padding-left: 22px;
     }
 
     .setup-steps li::before {
-      content: "•";
-      color: var(--brand);
+      content: "✦";
+      color: #eb6383;
       font-weight: bold;
-      font-size: 1.2rem;
+      font-size: 1rem;
       position: absolute;
       left: 4px;
-      top: -2px;
+      top: -1px;
     }
 
     .setup-steps strong {
-      color: var(--text);
+      color: var(--text-muted);
+    }
+
+    .setup-steps code {
+      background-color: #ffcdc960;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font);
+      font-size: 0.8em;
+      border: 1px solid var(--border);
+    }
+
     }
   </style>
 </head>
@@ -1299,7 +1303,7 @@
 
   <!-- Detailed setup modal guide dialog -->
   <div id="setupModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background-color:rgba(0,0,0,0.85); z-index:99999; align-items:center; justify-content:center; padding: 20px;">
-    <div style="background-color: var(--bg-sidebar-light); border: 1px solid var(--border); border-radius: var(--radius); max-width: 500px; width:100%; box-shadow: var(--shadow); overflow:hidden;">
+    <div style="background-color: var(--bg-sidebar-light); border: 1px solid var(--border); border-radius: var(--radius); max-width: 650px; width:100%; box-shadow: var(--shadow); overflow:hidden;">
       <div style="padding: 20px; border-bottom: 1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
         <h2 style="margin:0; font-size:1.2rem;">📣 Simple OBS Setup</h2>
         <button onclick="toggleSetupModal()" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">×</button>
