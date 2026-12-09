@@ -1198,6 +1198,27 @@
             <span class="range-val" id="borderRadiusVal">30px</span>
           </div>
         </div>
+        <div class="control-row">
+          <label for="shadowBlur">Pill Shadow Blur</label>
+          <div class="range-container">
+            <input type="range" id="shadowBlur" min="0" max="50" step="1" value="20" oninput="updateDesignSetting('shadowBlur', this.value)">
+            <span class="range-val" id="shadowBlurVal">20px</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <label for="shadowOpacity">Pill Shadow Opacity</label>
+          <div class="range-container">
+            <input type="range" id="shadowOpacity" min="0" max="1" step="0.05" value="0.25" oninput="updateDesignSetting('shadowOpacity', this.value)">
+            <span class="range-val" id="shadowOpacityVal">25%</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <label for="shadowOffset">Pill Shadow Offset (Gap)</label>
+          <div class="range-container">
+            <input type="range" id="shadowOffset" min="0" max="30" step="1" value="10" oninput="updateDesignSetting('shadowOffset', this.value)">
+            <span class="range-val" id="shadowOffsetVal">10px</span>
+          </div>
+        </div>
       </section>
 
       <!-- Quick OBS Guide inside sidebar -->
@@ -1377,6 +1398,9 @@
       glow: 6,
       borderWidth: 1,
       borderRadius: 30,
+      shadowBlur: 20,
+      shadowOpacity: 0.25,
+      shadowOffset: 10,
       customTheme: {
         pillBg: '#606497',
         pillIconBg: '#7b84bf',
@@ -1434,6 +1458,11 @@
             // Apply loaded configuration
             state = Object.assign(state, parsed);
             
+            // Backwards compatibility for newly added settings
+            if (state.shadowBlur === undefined) state.shadowBlur = 20;
+            if (state.shadowOpacity === undefined) state.shadowOpacity = 0.25;
+            if (state.shadowOffset === undefined) state.shadowOffset = 10;
+
             // Absolute validation: Ensure we always have at least 2 accounts loaded
             if (!state.platforms || !Array.isArray(state.platforms) || state.platforms.length < 2) {
               state.platforms = [
@@ -1471,6 +1500,12 @@
       document.getElementById('borderWidthVal').textContent = state.borderWidth + 'px';
       document.getElementById('borderRadius').value = state.borderRadius;
       document.getElementById('borderRadiusVal').textContent = state.borderRadius + 'px';
+      document.getElementById('shadowBlur').value = state.shadowBlur;
+      document.getElementById('shadowBlurVal').textContent = state.shadowBlur + 'px';
+      document.getElementById('shadowOpacity').value = state.shadowOpacity;
+      document.getElementById('shadowOpacityVal').textContent = Math.round(state.shadowOpacity * 100) + '%';
+      document.getElementById('shadowOffset').value = state.shadowOffset;
+      document.getElementById('shadowOffsetVal').textContent = state.shadowOffset + 'px';
 
       // Sync custom theme color pickers if custom theme is loaded
       if (state.customTheme) {
@@ -1607,7 +1642,11 @@
       // Global font & scale customization
       pill.style.fontFamily = state.font;
       pill.style.setProperty('--pill-scale', state.scale);
-      pill.style.boxShadow = `0 0 ${state.glow}px var(--pill-border-color), 0 10px 30px rgba(0,0,0,0.25)`;
+      
+      const shadowB = state.shadowBlur !== undefined ? state.shadowBlur : 20;
+      const shadowO = state.shadowOpacity !== undefined ? state.shadowOpacity : 0.25;
+      const shadowY = state.shadowOffset !== undefined ? state.shadowOffset : 10;
+      pill.style.boxShadow = `0 0 ${state.glow}px var(--pill-border-color), 0 ${shadowY}px ${shadowB}px rgba(0,0,0,${shadowO})`;
 
       // Icon container border-radius & width adjustments (keep standard 44px width always)
       const iconWrapper = document.getElementById('pillIconWrapper');
@@ -1698,6 +1737,15 @@
       } else if (key === 'borderRadius') {
         state.borderRadius = parseInt(val);
         document.getElementById('borderRadiusVal').textContent = val + 'px';
+      } else if (key === 'shadowBlur') {
+        state.shadowBlur = parseInt(val);
+        document.getElementById('shadowBlurVal').textContent = val + 'px';
+      } else if (key === 'shadowOpacity') {
+        state.shadowOpacity = parseFloat(val);
+        document.getElementById('shadowOpacityVal').textContent = Math.round(state.shadowOpacity * 100) + '%';
+      } else if (key === 'shadowOffset') {
+        state.shadowOffset = parseInt(val);
+        document.getElementById('shadowOffsetVal').textContent = val + 'px';
       } else {
         state[key] = val;
       }
@@ -1838,6 +1886,7 @@
       }
     });
 
+    // Toggle guide modal
     function toggleSetupModal() {
       const modal = document.getElementById('setupModal');
       const cur = modal.style.display;
@@ -1868,6 +1917,5 @@
       syncUIFromState();
     });
   </script>
-
 
 </body></html>
