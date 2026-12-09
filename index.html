@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>A Social Banner Rotator - from myuu</title>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Inter:wght@300..800&family=Nunito:wght@300..900&family=Orbitron:wght@400..900&family=Quicksand:wght@300..700&family=Share+Tech+Mono&family=Sniglet:wght@400;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&amp;family=Inter:wght@300..800&amp;family=Nunito:wght@300..900&amp;family=Orbitron:wght@400..900&amp;family=Quicksand:wght@300..700&amp;family=Share+Tech+Mono&amp;family=Sniglet:wght@400;800&amp;family=Noto+Sans+JP:wght@400;700&amp;display=swap" rel="stylesheet">
   <style>
 	@import url('https://fonts.googleapis.com/css2?family=Chewy&family=Google+Sans+Code:ital,MONO@0,0..1;1,0..1&display=swap');
 
@@ -34,7 +33,7 @@
     }
 
     body {
-      background-color: #fff);
+      background-color: #fff;
       color: var(--text);
       overflow-x: hidden;
       height: 100vh;
@@ -43,6 +42,13 @@
 	  font-family: var(--font) !important;
 	  font-size: 1em;
     }
+	
+	code {
+		padding: 3px;
+		border:1px solid var(--brand);
+		font-size: 1em;
+		background: var(--bg-light)
+	}
 
     /* Scrollbar */
     ::-webkit-scrollbar {
@@ -613,8 +619,7 @@
       white-space: nowrap;
     }
 
-    /* TRANSITION ANIMATIONS */
-    /* 1. Slide Left */
+    /* 1. Slide Left (Pill moves) */
     .pill-anim-slideleft.anim-exit {
       transform: scale(var(--pill-scale, 1.1)) translateX(-40px);
       opacity: 0;
@@ -624,7 +629,7 @@
       opacity: 1;
     }
 
-    /* 1b. Slide Right */
+    /* 1b. Slide Right (Pill moves) */
     .pill-anim-slideright.anim-exit {
       transform: scale(var(--pill-scale, 1.1)) translateX(40px);
       opacity: 0;
@@ -654,7 +659,7 @@
       opacity: 1;
     }
 
-    /* 4. Slide Up */
+    /* 4. Slide Up (Pill moves) */
     .pill-anim-slideup.anim-exit {
       transform: scale(var(--pill-scale, 1.1)) translateY(-24px);
       opacity: 0;
@@ -664,7 +669,7 @@
       opacity: 1;
     }
 
-    /* 5. Slide Down */
+    /* 5. Slide Down (Pill moves) */
     .pill-anim-slidedown.anim-exit {
       transform: scale(var(--pill-scale, 1.1)) translateY(24px);
       opacity: 0;
@@ -672,6 +677,55 @@
     .pill-anim-slidedown.anim-enter {
       transform: scale(var(--pill-scale, 1.1)) translateY(-16px);
       opacity: 1;
+    }
+
+    /* --- Stationary Pill Sliding Content Animations (Pill stays fixed, inner text/icon slide) --- */
+    /* Content Slide Up */
+    .pill-anim-content-slideup.anim-exit .social-text-block,
+    .pill-anim-content-slideup.anim-exit .social-icon-wrapper {
+      transform: translateY(-24px);
+      opacity: 0;
+    }
+    .pill-anim-content-slideup.anim-enter .social-text-block,
+    .pill-anim-content-slideup.anim-enter .social-icon-wrapper {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+
+    /* Content Slide Down */
+    .pill-anim-content-slidedown.anim-exit .social-text-block,
+    .pill-anim-content-slidedown.anim-exit .social-icon-wrapper {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+    .pill-anim-content-slidedown.anim-enter .social-text-block,
+    .pill-anim-content-slidedown.anim-enter .social-icon-wrapper {
+      transform: translateY(-24px);
+      opacity: 0;
+    }
+
+    /* Content Slide Left */
+    .pill-anim-content-slideleft.anim-exit .social-text-block,
+    .pill-anim-content-slideleft.anim-exit .social-icon-wrapper {
+      transform: translateX(-35px);
+      opacity: 0;
+    }
+    .pill-anim-content-slideleft.anim-enter .social-text-block,
+    .pill-anim-content-slideleft.anim-enter .social-icon-wrapper {
+      transform: translateX(35px);
+      opacity: 0;
+    }
+
+    /* Content Slide Right */
+    .pill-anim-content-slideright.anim-exit .social-text-block,
+    .pill-anim-content-slideright.anim-exit .social-icon-wrapper {
+      transform: translateX(35px);
+      opacity: 0;
+    }
+    .pill-anim-content-slideright.anim-enter .social-text-block,
+    .pill-anim-content-slideright.anim-enter .social-icon-wrapper {
+      transform: translateX(-35px);
+      opacity: 0;
     }
 
     /* 6. 3D Vertical Flip Y */
@@ -744,16 +798,6 @@
     }
     .pill-anim-blur.anim-enter {
       filter: blur(8px);
-      opacity: 0;
-    }
-
-    /* 12. Spiral vortex spin */
-    .pill-anim-spin.anim-exit {
-      transform: scale(0) rotate(-270deg);
-      opacity: 0;
-    }
-    .pill-anim-spin.anim-enter {
-      transform: scale(0.2) rotate(270deg);
       opacity: 0;
     }
 
@@ -924,7 +968,7 @@
         <h1>This is a ~Social Media Rotator~ <sup>from myuu</sup></h1>
         <span>A simple social media rotator</span>
       </div>
-      <span class="badge">Ver 1</span>
+      <span class="badge">Ver 1.1</span>
     </div>
     <div class="header-actions">
       <button class="btn btn-secondary" onclick="downloadAsHtml()">
@@ -1036,18 +1080,22 @@
       <!-- Animation Settings -->
       <section class="control-group">
         <div class="control-group-title">
-          <span>Animation & Timing</span>
+          <span>Animation &amp; Timing</span>
           <span>⚡</span>
         </div>
         <div class="control-row">
           <label for="transitionType">Transition Animation</label>
           <select id="transitionType" onchange="updateAnimationSetting('transitionType', this.value)">
-            <option value="slideleft" selected>Elegant Slide Left</option>
-            <option value="slideright">Elegant Slide Right</option>
-			<option value="slideup">Elegant Slide Up</option>
-            <option value="slidedown">Elegant Slide Down</option>
+            <option value="content-slideup">Stationary Pill - Slide Up</option>
+            <option value="content-slidedown">Stationary Pill - Slide Down</option>
+            <option value="content-slideleft">Stationary Pill - Slide Left</option>
+            <option value="content-slideright">Stationary Pill - Slide Right</option>
+            <option value="slideleft" selected="">Moving Pill - Slide Left</option>
+            <option value="slideright">Moving Pill - Slide Right</option>
+            <option value="slideup">Moving Pill - Slide Up</option>
+            <option value="slidedown">Moving Pill - Slide Down</option>
             <option value="fade">Pure Smooth Fade</option>
-            <option value="bounce">Springy Bounce & Zoom</option>
+            <option value="bounce">Springy Bounce &amp; Zoom</option>
             <option value="flip">3D Vertical Flip (Y)</option>
             <option value="flipx">3D Horizontal Flip (X)</option>
             <option value="zoom">Retro Zoom Out/In</option>
@@ -1055,7 +1103,6 @@
             <option value="skew">Glitchy Skew Slide (Right to Left)</option>
             <option value="skewltr">Glitchy Skew Slide (Left to Right)</option>
             <option value="blur">Smooth Defocus Blur</option>
-            <option value="spin">Spiral Vortex Spin</option>
             <option value="shutter">Vertical Curtain Shutter</option>
             <option value="elastic">Playful Elastic Squash</option>
           </select>
@@ -1074,7 +1121,7 @@
               <div style="font-size: 0.7rem; color: var(--text-muted)">Cycles platforms automatically</div>
             </div>
             <label class="switch">
-              <input type="checkbox" id="autoRotate" checked onchange="updateAnimationSetting('autoRotate', this.checked)">
+              <input type="checkbox" id="autoRotate" checked="" onchange="updateAnimationSetting('autoRotate', this.checked)">
               <span class="slider"></span>
             </label>
           </div>
@@ -1107,7 +1154,7 @@
             <option value="'Sniglet', sans-serif">Cute Bubble (Sniglet)</option>
             <option value="'Fredoka', sans-serif">Playful Rounded (Fredoka)</option>
             <option value="'Inter', sans-serif">Clean Modern (Inter)</option>
-            <option value="'Nunito', sans-serif">Soft & Warm (Nunito)</option>
+            <option value="'Nunito', sans-serif">Soft &amp; Warm (Nunito)</option>
             <option value="'Quicksand', sans-serif">Warm Geometric (Quicksand)</option>
             <option value="'Orbitron', sans-serif">Cyber Sci-Fi (Orbitron)</option>
             <option value="'Share Tech Mono', monospace">Digital (Tech Mono)</option>
@@ -1161,10 +1208,10 @@
           <li>Your settings are saved locally but I do recommend to just download the HTML.</li>
           <li>Set screen backdrop to <strong>Chroma Key</strong> or <strong>Other Color</strong> before overlay capture.</li>
 			<br>
-		  <li>It should work for OBS Studio & XSplit.</li>
+		  <li>It should work for OBS Studio &amp; XSplit.</li>
 		  <li>But if it doesn't work, then let me know!</li>
-		  <li>I'll do more, if I got bored</span>
-		</ul>
+		  <li>I'll do more, if I got bored
+		</li></ul>
 		
       </div>
     </aside>
@@ -1231,19 +1278,28 @@
 
   <!-- Detailed setup modal guide dialog -->
   <div id="setupModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background-color:rgba(0,0,0,0.85); z-index:99999; align-items:center; justify-content:center; padding: 20px;">
-    <div style="background-color: var(--bg-sidebar-light); border: 1px solid var(--border); border-radius: var(--radius); max-width: 600px; width:100%; box-shadow: var(--shadow); overflow:hidden;">
+    <div style="background-color: var(--bg-sidebar-light); border: 1px solid var(--border); border-radius: var(--radius); max-width: 500px; width:100%; box-shadow: var(--shadow); overflow:hidden;">
       <div style="padding: 20px; border-bottom: 1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="margin:0; font-size:1.2rem;">📣 Socials Rotator OBS Setup</h2>
-        <button onclick="toggleSetupModal()" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+        <h2 style="margin:0; font-size:1.2rem;">📣 Simple OBS Setup</h2>
+        <button onclick="toggleSetupModal()" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">×</button>
       </div>
       <div style="padding: 20px; overflow-y:auto; max-height: 70vh;">
         <ol class="setup-steps" style="font-size: 0.9rem;">
-          <li style="margin-bottom: 12px;"><strong>Download/Save this HTML file</strong> locally onto your streaming computer.</li>
+          <li style="margin-bottom: 12px;">Download/Save this HTML file, locally onto your PC. Default file name is <code>socials_overlay_round.html</code></li>
           <li style="margin-bottom: 12px;">Open OBS Studio and navigate to your target scene.</li>
-          <li style="margin-bottom: 12px;">Under **Sources**, click **`+`** and select **`Browser`**. Name it "Social Media Rotating" or whatever you want.</li>
-          <li style="margin-bottom: 12px;">Check the **"Local file"** checkbox and browse to select this saved HTML file.</li>
-          <li style="margin-bottom: 12px;">Set both **Width** to <code>1920</code> and **Height** to <code>1080</code> (or your stream's canvas size). This allows full bleed edge-to-edge alignment!</li>
-          <li style="margin-bottom: 12px;">If you want to edit platform list, names, or custom colors inside OBS: right-click your browser source in OBS and select **"Interact"**!</li>
+          <li style="margin-bottom: 12px;">Under <code>Sources</code>, click <code>+</code> and select <code>Browser</code>. Name it whatever you want.</li>
+		  <br>
+		  <b>Option A:</b>
+		  <br>
+          <li style="margin-bottom: 12px;">Check the <code>Local file</code> checkbox and browse to select this saved HTML file.</li>
+          <li style="margin-bottom: 12px;">Match it to your stream canvas size, or whatever size you want, and drag it wherever it fits best on screen.</li>
+          <li style="margin-bottom: 12px;">Don't forget to <code>Interact</code>, click <code>Enter Overlay Mode</code>, and then add a <code>Color or Chroma Key</code> filter.</li>
+		   <br>
+		  <b>Option B:</b>
+		  <br>
+		  <li style="margin-bottom: 12px;">Alternatively, Click <code>Enter Overlay Mode</code> on the browser, use <code>Application or Window Capture </code> with <code>Color or Chroma Key</code> filter </li>
+		  <li style="margin-bottom: 12px;">Match it to your stream canvas size, or whatever size you want, and drag it wherever it fits best on screen.</li>
+
         </ol>
       </div>
       <div style="padding: 16px 20px; border-top: 1px solid var(--border); display:flex; justify-content:flex-end;">
@@ -1331,9 +1387,10 @@
       },
       
       // Social Platforms List (Order & Configuration)
+      // Guaranteed to default to two accounts on fresh loading (even if localStorage is cleared or not defined)
       platforms: [
         { id: '1', type: 'twitter', label: 'find me at', handle: 'myuudon', colorBg: '#606497', colorIconBg: '#7b84bf', colorText: '#ffffff' },
-        { id: '2', type: 'twitch', label: 'and this is a very very long label', handle: 'andthisisgoing_beaveryverylongusernamehandle', colorIconBg: '#7b84bf', colorText: '#ffffff' },
+        { id: '2', type: 'twitch', label: 'live streams', handle: 'myuudon_live', colorIconBg: '#7b84bf', colorText: '#ffffff' },
       ]
     };
 
@@ -1343,44 +1400,53 @@
 
     const STORAGE_KEY = 'streamsocials_obs_setup';
 
-    // // Save and Load logic
-    // function saveSetup() {
-    //   try {
-    //     const payload = JSON.stringify(state);
-    //     try {
-    //       localStorage.setItem(STORAGE_KEY, payload);
-    //     } catch (e) {}
-    //     const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
-    //     document.cookie = `${STORAGE_KEY}=${encodeURIComponent(payload)}; expires=${expires}; path=/; SameSite=Lax`;
-    //   } catch (err) {
-    //     console.warn('Could not save configuration:', err);
-    //   }
-    // }
+    // Save and Load logic - with absolute guard to ensure there are always at least 2 accounts on first load
+    function saveSetup() {
+      try {
+        const payload = JSON.stringify(state);
+        try {
+          localStorage.setItem(STORAGE_KEY, payload);
+        } catch (e) {}
+        const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
+        document.cookie = `${STORAGE_KEY}=${encodeURIComponent(payload)}; expires=${expires}; path=/; SameSite=Lax`;
+      } catch (err) {
+        console.warn('Could not save configuration:', err);
+      }
+    }
 
-    // function loadSetup() {
-    //   try {
-    //     let savedRaw = null;
-    //     try {
-    //       savedRaw = localStorage.getItem(STORAGE_KEY);
-    //     } catch (e) {}
+    function loadSetup() {
+      try {
+        let savedRaw = null;
+        try {
+          savedRaw = localStorage.getItem(STORAGE_KEY);
+        } catch (e) {}
 
-    //     if (!savedRaw && document.cookie) {
-    //       const cookieMatch = document.cookie.match(new RegExp('(?:^|; )' + STORAGE_KEY + '=([^;]*)'));
-    //       if (cookieMatch) {
-    //         savedRaw = decodeURIComponent(cookieMatch[1]);
-    //       }
-    //     }
+        if (!savedRaw && document.cookie) {
+          const cookieMatch = document.cookie.match(new RegExp('(?:^|; )' + STORAGE_KEY + '=([^;]*)'));
+          if (cookieMatch) {
+            savedRaw = decodeURIComponent(cookieMatch[1]);
+          }
+        }
 
-    //     if (savedRaw) {
-    //       const parsed = JSON.parse(savedRaw);
-    //       if (parsed && typeof parsed === 'object') {
-    //         state = Object.assign(state, parsed);
-    //       }
-    //     }
-    //   } catch (err) {
-    //     console.warn('Could not load configuration:', err);
-    //   }
-    // }
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && typeof parsed === 'object') {
+            // Apply loaded configuration
+            state = Object.assign(state, parsed);
+            
+            // Absolute validation: Ensure we always have at least 2 accounts loaded
+            if (!state.platforms || !Array.isArray(state.platforms) || state.platforms.length < 2) {
+              state.platforms = [
+                { id: '1', type: 'twitter', label: 'find me at', handle: 'myuudon', colorBg: '#606497', colorIconBg: '#7b84bf', colorText: '#ffffff' },
+                { id: '2', type: 'twitch', label: 'live streams', handle: 'myuudon_live', colorIconBg: '#7b84bf', colorText: '#ffffff' }
+              ];
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load configuration:', err);
+      }
+    }
 
     // Initialize/Sync UI controls
     function syncUIFromState() {
@@ -1491,8 +1557,8 @@
     }
 
     function deletePlatform(index) {
-      if (state.platforms.length <= 1) {
-        alert('You must have at least one social media account to rotate!');
+      if (state.platforms.length <= 2) {
+        alert('To ensure proper rotation display, you must keep at least two accounts listed!');
         return;
       }
       state.platforms.splice(index, 1);
@@ -1504,6 +1570,7 @@
       saveSetup();
     }
 
+    // Swapping position
     function movePlatform(index, direction) {
       const targetIndex = index + direction;
       if (targetIndex < 0 || targetIndex >= state.platforms.length) return;
@@ -1785,7 +1852,7 @@
       
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'socials_overlay.html';
+      a.download = 'socials_overlay_round.html';
       document.body.appendChild(a);
       a.click();
       
@@ -1801,5 +1868,6 @@
       syncUIFromState();
     });
   </script>
-</body>
-</html>
+
+
+</body></html>
