@@ -1343,44 +1343,44 @@
 
     const STORAGE_KEY = 'streamsocials_obs_setup';
 
-    // Save and Load logic
-    function saveSetup() {
-      try {
-        const payload = JSON.stringify(state);
-        try {
-          localStorage.setItem(STORAGE_KEY, payload);
-        } catch (e) {}
-        const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
-        document.cookie = `${STORAGE_KEY}=${encodeURIComponent(payload)}; expires=${expires}; path=/; SameSite=Lax`;
-      } catch (err) {
-        console.warn('Could not save configuration:', err);
-      }
-    }
+    // // Save and Load logic
+    // function saveSetup() {
+    //   try {
+    //     const payload = JSON.stringify(state);
+    //     try {
+    //       localStorage.setItem(STORAGE_KEY, payload);
+    //     } catch (e) {}
+    //     const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
+    //     document.cookie = `${STORAGE_KEY}=${encodeURIComponent(payload)}; expires=${expires}; path=/; SameSite=Lax`;
+    //   } catch (err) {
+    //     console.warn('Could not save configuration:', err);
+    //   }
+    // }
 
-    function loadSetup() {
-      try {
-        let savedRaw = null;
-        try {
-          savedRaw = localStorage.getItem(STORAGE_KEY);
-        } catch (e) {}
+    // function loadSetup() {
+    //   try {
+    //     let savedRaw = null;
+    //     try {
+    //       savedRaw = localStorage.getItem(STORAGE_KEY);
+    //     } catch (e) {}
 
-        if (!savedRaw && document.cookie) {
-          const cookieMatch = document.cookie.match(new RegExp('(?:^|; )' + STORAGE_KEY + '=([^;]*)'));
-          if (cookieMatch) {
-            savedRaw = decodeURIComponent(cookieMatch[1]);
-          }
-        }
+    //     if (!savedRaw && document.cookie) {
+    //       const cookieMatch = document.cookie.match(new RegExp('(?:^|; )' + STORAGE_KEY + '=([^;]*)'));
+    //       if (cookieMatch) {
+    //         savedRaw = decodeURIComponent(cookieMatch[1]);
+    //       }
+    //     }
 
-        if (savedRaw) {
-          const parsed = JSON.parse(savedRaw);
-          if (parsed && typeof parsed === 'object') {
-            state = Object.assign(state, parsed);
-          }
-        }
-      } catch (err) {
-        console.warn('Could not load configuration:', err);
-      }
-    }
+    //     if (savedRaw) {
+    //       const parsed = JSON.parse(savedRaw);
+    //       if (parsed && typeof parsed === 'object') {
+    //         state = Object.assign(state, parsed);
+    //       }
+    //     }
+    //   } catch (err) {
+    //     console.warn('Could not load configuration:', err);
+    //   }
+    // }
 
     // Initialize/Sync UI controls
     function syncUIFromState() {
