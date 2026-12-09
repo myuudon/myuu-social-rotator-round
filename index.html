@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Social Banner Rotator - from myuu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Inter:wght@300..800&family=Nunito:wght@300..900&family=Orbitron:wght@400..900&family=Quicksand:wght@300..700&family=Share+Tech+Mono&family=Sniglet:wght@400;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+	@import url('https://fonts.googleapis.com/css2?family=Chewy&family=Google+Sans+Code:ital,MONO@0,0..1;1,0..1&display=swap');
+
+    :root {
+      /* Palette */
+      --bg-dark: #0e1118;
+	  --bg-light: #fff4f3;
+      --bg-sidebar-dark: #171c26;
+	  --bg-sidebar-light: #fefbf7d9;
+      --bg-card: #ffcdc97d;
+      --border: #bc8984;
+      --text: #c96353;
+      --text-muted: #b32813;
+      --brand: #ffa5a5;
+      --accent: #aaffe3;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      --font: 'Google Sans Code', monospace; /* default UI font*/
+	  --font-header: 'Chewy', system-ui; /* default UI font*/
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #fff);
+      color: var(--text);
+      overflow-x: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+	  font-family: var(--font) !important;
+	  font-size: 1em;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* Core App Shell */
+    .app-header {
+      background-color: var(--bg-sidebar-light);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+	  font-family: var(--font-header);
+    }
+
+    .brand-title-text h1 {
+      font-size: 2rem;
+	  letter-spacing: 0.02em;
+      color: #704a44;
+    }
+	
+	.brand-title sup {
+		font-size:0.4em; 
+		color: #FF5689;
+	}
+
+    .brand-title-text span {
+      font-size: 1em;
+      color: var(--text-muted);
+      display: block;
+	  letter-spacing: 0.02em;
+	  line-height:0.8em;
+      font-weight: normal;
+    }
+
+    .brand-title span.badge {
+      font-size: 0.9rem;
+      background: linear-gradient(135deg, var(--brand), #ffcaca);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-primary {
+      background-color: var(--brand);
+      color: #171c26;
+    }
+
+    .btn-primary:hover {
+      background-color: #ffbebe;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--border);
+    }
+
+    .btn-danger {
+      background-color: #f8717120;
+      color: #f87171;
+      border-color: #f8717140;
+    }
+
+    .btn-danger:hover {
+      background-color: #f8717135;
+    }
+
+    /* Layout Structure */
+    .app-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Sidebar - Controls */
+    .sidebar {
+      width: 420px;
+      background-color: var(--bg-sidebar-light);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1rem;
+      color:#b32813;
+    }
+
+    .control-group {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-group-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .control-row {
+      margin-bottom: 16px;
+    }
+
+    .control-row:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    /* Inputs */
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background-color: var(--bg-light);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus, input[type="text"]:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(255, 165, 165, 0.15);
+    }
+
+    .range-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--brand);
+      background: var(--bg-dark);
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    .range-val {
+      font-size: 0.8rem;
+      font-family: monospace;
+      color: var(--text-muted);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    /* Social Accounts List Builder */
+    .accounts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .account-item {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .account-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .account-drag-info {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .account-row-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Preset Themes Selector */
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .theme-card:hover {
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+
+    .theme-card.active {
+      border-color: var(--brand);
+      background-color: rgba(255, 165, 165, 0.08);
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+
+    .theme-preview-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .theme-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      box-shadow: 0 0 4px rgba(0,0,0,0.3);
+    }
+
+    .theme-name {
+      font-size: 0.75rem;
+      color: var(--text);
+    }
+
+    /* Switch */
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: var(--bg-dark);
+      border: 1px solid var(--border);
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--text-muted);
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--brand);
+      border-color: var(--brand);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+      background-color: #171c26;
+    }
+
+    /* Workspace */
+    .main-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background-color: #0b0d12;
+      position: relative;
+    }
+
+    .workspace-toolbar {
+      background-color: var(--bg-sidebar-light);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+    }
+
+    .toolbar-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bg-selector-grid {
+      display: flex;
+      gap: 6px;
+    }
+
+    .bg-option {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .bg-option:hover { transform: scale(1.1); }
+    .bg-option.active { border-color: var(--brand); box-shadow: 0 0 6px var(--brand); }
+
+    .bg-transparent {
+      background: linear-gradient(45deg, #1c1c1c 25%, transparent 25%), linear-gradient(-45deg, #1c1c1c 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1c1c1c 75%), linear-gradient(-45deg, transparent 75%, #1c1c1c 75%) !important;
+      background-size: 8px 8px !important;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0px !important;
+    }
+    .bg-dark { background-color: #0c0d0f; }
+    .bg-greenscreen { background-color: #00b140; }
+
+    .virtual-screen.bg-dark { background-color: #0c0d0f !important; }
+    .virtual-screen.bg-greenscreen { background-color: #00b140 !important; }
+    .virtual-screen.bg-transparent { background: linear-gradient(45deg, #1c1c1c 25%, transparent 25%), linear-gradient(-45deg, #1c1c1c 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1c1c1c 75%), linear-gradient(-45deg, transparent 75%, #1c1c1c 75%) !important; background-size: 12px 12px !important; }
+
+    .bg-custom-wrapper {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .bg-custom-wrapper input[type="color"] {
+      position: absolute;
+      width: 150%;
+      height: 150%;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+      background: none;
+    }
+
+    /* Screen Container */
+    .screen-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      position: relative;
+      background-color: var(--bg-sidebar-light);
+    }
+
+    .virtual-screen {
+      width: 100%;
+      aspect-ratio: 16/9;
+      max-width: 960px;
+      background-color: #0c0d0f;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preview-backdrop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: rgba(255,255,255,0.06);
+      user-select: none;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .preview-backdrop h3 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    /* THE OVERLAY VIEWPORT */
+    .overlay-viewport {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    /* THE SOCIAL PILL CONTAINER (AS SHOWN IN THE VIDEO) */
+    .social-pill {
+      display: flex;
+      align-items: center;
+      padding: 8px 24px 8px 8px;
+      gap: 8px;
+      border-radius: 9999px; /* Rounded pill style */
+      background-color: var(--pill-bg);
+      border: var(--pill-border-width) solid var(--pill-border-color);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      transform: scale(var(--pill-scale, 1.1));
+      transform-origin: center center;
+      overflow: hidden;
+      max-width: 100%;
+    }
+
+    /* Left Icon Container (Square or Circle, slightly darker/richer accent background) */
+    .social-icon-wrapper {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%; /* Circle by default, can be square-rounded */
+      background-color: var(--pill-icon-bg);
+      color: var(--pill-icon-color);
+      flex-shrink: 0;
+      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .social-icon-wrapper svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    /* Text Block containing Label & Handle */
+    .social-text-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .social-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--pill-label-color);
+      opacity: 0.85;
+      line-height: 1.1;
+      text-transform: lowercase;
+    }
+
+    .social-handle {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--pill-handle-color);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    /* TRANSITION ANIMATIONS */
+    /* 1. Slide Left */
+    .pill-anim-slideleft.anim-exit {
+      transform: scale(var(--pill-scale, 1.1)) translateX(-40px);
+      opacity: 0;
+    }
+    .pill-anim-slideleft.anim-enter {
+      transform: scale(var(--pill-scale, 1.1)) translateX(30px);
+      opacity: 1;
+    }
+
+    /* 1b. Slide Right */
+    .pill-anim-slideright.anim-exit {
+      transform: scale(var(--pill-scale, 1.1)) translateX(40px);
+      opacity: 0;
+    }
+    .pill-anim-slideright.anim-enter {
+      transform: scale(var(--pill-scale, 1.1)) translateX(-30px);
+      opacity: 1;
+    }
+
+    /* 2. Fade Only */
+    .pill-anim-fade.anim-exit {
+      opacity: 0;
+      transform: scale(calc(var(--pill-scale, 1.1) * 0.95));
+    }
+    .pill-anim-fade.anim-enter {
+      opacity: 1;
+      transform: scale(var(--pill-scale, 1.1));
+    }
+
+    /* 3. Bounce & Zoom */
+    .pill-anim-bounce.anim-exit {
+      transform: scale(0);
+      opacity: 0;
+    }
+    .pill-anim-bounce.anim-enter {
+      transform: scale(calc(var(--pill-scale, 1.1) * 1.18));
+      opacity: 1;
+    }
+
+    /* 4. Slide Up */
+    .pill-anim-slideup.anim-exit {
+      transform: scale(var(--pill-scale, 1.1)) translateY(-24px);
+      opacity: 0;
+    }
+    .pill-anim-slideup.anim-enter {
+      transform: scale(var(--pill-scale, 1.1)) translateY(16px);
+      opacity: 1;
+    }
+
+    /* 5. Slide Down */
+    .pill-anim-slidedown.anim-exit {
+      transform: scale(var(--pill-scale, 1.1)) translateY(24px);
+      opacity: 0;
+    }
+    .pill-anim-slidedown.anim-enter {
+      transform: scale(var(--pill-scale, 1.1)) translateY(-16px);
+      opacity: 1;
+    }
+
+    /* 6. 3D Vertical Flip Y */
+    .pill-anim-flip.anim-exit {
+      transform: scale(var(--pill-scale, 1.1)) rotateY(90deg);
+      opacity: 0;
+    }
+    .pill-anim-flip.anim-enter {
+      transform: scale(var(--pill-scale, 1.1)) rotateY(-90deg);
+      opacity: 0;
+    }
+
+    /* 7. 3D Horizontal Flip X */
+    .pill-anim-flipx.anim-exit {
+      transform: scale(var(--pill-scale, 1.1)) rotateX(90deg);
+      opacity: 0;
+    }
+    .pill-anim-flipx.anim-enter {
+      transform: scale(var(--pill-scale, 1.1)) rotateX(-90deg);
+      opacity: 0;
+    }
+
+    /* 8. Retro Zoom */
+    .pill-anim-zoom.anim-exit {
+      transform: scale(0);
+      opacity: 0;
+    }
+    .pill-anim-zoom.anim-enter {
+      transform: scale(2);
+      opacity: 0;
+    }
+
+    /* 9. Rolling Slide Wheel */
+    .pill-anim-roll.anim-exit {
+      transform: scale(var(--pill-scale, 1.1)) translateX(-100px) rotate(-180deg);
+      opacity: 0;
+    }
+    .pill-anim-roll.anim-enter {
+      transform: scale(var(--pill-scale, 1.1)) translateX(100px) rotate(180deg);
+      opacity: 0;
+    }
+
+    /* 10. Glitchy Skew */
+    .pill-anim-skew.anim-exit {
+      transform: scale(var(--pill-scale, 1.1)) skewX(30deg) translateX(-60px);
+      opacity: 0;
+    }
+    .pill-anim-skew.anim-enter {
+      transform: scale(var(--pill-scale, 1.1)) skewX(-30deg) translateX(40px);
+      opacity: 0;
+    }
+
+    /* 10b. Glitchy Skew Left to Right */
+    .pill-anim-skewltr.anim-exit {
+      transform: scale(var(--pill-scale, 1.1)) skewX(-30deg) translateX(60px);
+      opacity: 0;
+    }
+    .pill-anim-skewltr.anim-enter {
+      transform: scale(var(--pill-scale, 1.1)) skewX(30deg) translateX(-40px);
+      opacity: 0;
+    }
+
+    /* 11. Defocus Blur */
+    .pill-anim-blur {
+      transition: all 0.4s ease-in-out !important;
+    }
+    .pill-anim-blur.anim-exit {
+      filter: blur(12px);
+      opacity: 0;
+    }
+    .pill-anim-blur.anim-enter {
+      filter: blur(8px);
+      opacity: 0;
+    }
+
+    /* 12. Spiral vortex spin */
+    .pill-anim-spin.anim-exit {
+      transform: scale(0) rotate(-270deg);
+      opacity: 0;
+    }
+    .pill-anim-spin.anim-enter {
+      transform: scale(0.2) rotate(270deg);
+      opacity: 0;
+    }
+
+    /* 13. Curtain Shutter */
+    .pill-anim-shutter.anim-exit {
+      transform: scale(var(--pill-scale, 1.1)) scaleY(0);
+      opacity: 0;
+    }
+    .pill-anim-shutter.anim-enter {
+      transform: scale(var(--pill-scale, 1.1)) scaleY(0.2);
+      opacity: 0;
+    }
+
+    /* 14. Elastic Rebound */
+    .pill-anim-elastic.anim-exit {
+      transform: scale(calc(var(--pill-scale, 1.1) * 0.4)) scaleY(1.4);
+      opacity: 0;
+    }
+    .pill-anim-elastic.anim-enter {
+      transform: scale(calc(var(--pill-scale, 1.1) * 1.4)) scaleY(0.5);
+      opacity: 1;
+    }
+
+    /* Interactive Workspace Controller Toolbar */
+    .workspace-controls {
+      background-color: var(--bg-sidebar-light);
+      border-top: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* OBS Mode Active Styles */
+    body.obs-mode {
+      background: transparent !important;
+    }
+
+    body.obs-mode .app-header,
+    body.obs-mode .sidebar,
+    body.obs-mode .workspace-toolbar,
+    body.obs-mode .workspace-controls {
+      display: none !important;
+    }
+
+    body.obs-mode .screen-container {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      z-index: 9999;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.obs-mode .virtual-screen {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      border: none !important;
+      border-radius: 0 !important;
+      background-color: transparent;
+      box-shadow: none !important;
+      max-width: none !important;
+      aspect-ratio: auto !important;
+    }
+
+    body.obs-mode .virtual-screen.bg-transparent {
+      background: transparent !important;
+    }
+
+    /* Floating Exit OBS Button */
+    .exit-obs-mode-btn {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      z-index: 100000;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    body.obs-mode:hover .exit-obs-mode-btn,
+    .exit-obs-mode-btn:focus-visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Floating toast indicator */
+    .obs-indicator-toast {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      z-index: 100000;
+      pointer-events: none;
+      animation: fadeInOut 5s forwards;
+    }
+
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translate(-50%, -10px); }
+      10% { opacity: 1; transform: translate(-50%, 0); }
+      90% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -10px); pointer-events: none; }
+    }
+
+    /* Modal Setup Detailed */
+    .setup-guide-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .setup-steps {
+      list-style-type: none;
+    }
+
+    .setup-steps li {
+      font-size: 0.82rem;
+      line-height: 1.45;
+      margin-bottom: 10px;
+      color: var(--text-muted);
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .setup-steps li::before {
+      content: "•";
+      color: var(--brand);
+      font-weight: bold;
+      font-size: 1.2rem;
+      position: absolute;
+      left: 4px;
+      top: -2px;
+    }
+
+    .setup-steps strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header" id="mainHeader">
+    <div class="brand-title">
+      <span style="font-size: 1.5rem;">✨</span>
+      <div class="brand-title-text">
+        <h1>This is a ~Social Media Rotator~ <sup>from myuu</sup></h1>
+        <span>A simple social media rotator</span>
+      </div>
+      <span class="badge">Ver 1</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="downloadAsHtml()">
+        <span>📥</span> Download .HTML
+      </button>
+      <button class="btn btn-secondary" onclick="toggleSetupModal()">
+        <span>⚙️</span> Setup Guide
+      </button>
+      <button class="btn btn-primary" onclick="enterObsMode()">
+        <span>🖥️</span> Enter Overlay Mode
+      </button>
+    </div>
+  </header>
+
+  <!-- App Body layout -->
+  <div class="app-body">
+    <!-- Configurator Sidebar -->
+    <aside class="sidebar" id="controlSidebar">
+      <div class="sidebar-header">
+        <h2>🛠️ Banner Configurator</h2>
+        <span style="font-size: 0.75rem; color: var(--text-muted)">Live Editor</span>
+      </div>
+
+      <!-- Theme Preset Theme Selector -->
+      <section class="control-group">
+        <div class="control-group-title">
+          <span>Preset Themes</span>
+          <span>🎨</span>
+        </div>
+        <div class="themes-grid">
+          <button class="theme-card active" id="theme-purple" onclick="applyThemePreset('purple')">
+            <div class="theme-preview-dots">
+              <span class="theme-dot" style="background-color: #606497;"></span>
+              <span class="theme-dot" style="background-color: #7b84bf;"></span>
+              <span class="theme-dot" style="background-color: #ffffff;"></span>
+            </div>
+            <span class="theme-name">Lavender Slate</span>
+          </button>
+          <button class="theme-card" id="theme-pink" onclick="applyThemePreset('pink')">
+            <div class="theme-preview-dots">
+              <span class="theme-dot" style="background-color: #f29bb2;"></span>
+              <span class="theme-dot" style="background-color: #eb6383;"></span>
+              <span class="theme-dot" style="background-color: #ffffff;"></span>
+            </div>
+            <span class="theme-name">Cozy Pink</span>
+          </button>
+          <button class="theme-card" id="theme-dark" onclick="applyThemePreset('dark')">
+            <div class="theme-preview-dots">
+              <span class="theme-dot" style="background-color: #2c2e3e;"></span>
+              <span class="theme-dot" style="background-color: #494c62;"></span>
+              <span class="theme-dot" style="background-color: #d8f8b7;"></span>
+            </div>
+            <span class="theme-name">Lime Hacker</span>
+          </button>
+          <button class="theme-card" id="theme-navy" onclick="applyThemePreset('navy')">
+            <div class="theme-preview-dots">
+              <span class="theme-dot" style="background-color: #1d243c;"></span>
+              <span class="theme-dot" style="background-color: #24335c;"></span>
+              <span class="theme-dot" style="background-color: #aaffe3;"></span>
+            </div>
+            <span class="theme-name">Sleek Navy</span>
+          </button>
+        </div>
+
+        <!-- Custom Theme Color Pickers -->
+        <div id="customThemeContainer" style="margin-top: 14px; background-color: var(--bg-card); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+          <div style="font-size: 0.75rem; font-weight: 800; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em;">Custom Theme Designer</div>
+          <div class="account-color-inputs" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 6px;">
+            <div class="picker-item" style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 0.7rem; color: var(--text-muted);">Card BG</span>
+              <div class="color-picker-subrow" style="display: flex; align-items: center; gap: 6px;">
+                <input type="color" id="customColorPillBg" oninput="updateCustomThemeColor('pillBg', this.value)" style="width: 28px; height: 28px; border-radius: 0%; border: 1px solid var(--border); cursor: pointer; padding: 0; background: none; overflow: hidden;">
+              </div>
+            </div>
+            <div class="picker-item" style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 0.7rem; color: var(--text-muted);">Icon BG</span>
+              <div class="color-picker-subrow" style="display: flex; align-items: center; gap: 6px;">
+                <input type="color" id="customColorIconBg" oninput="updateCustomThemeColor('pillIconBg', this.value)" style="width: 28px; height: 28px; border-radius: 0%; border: 1px solid var(--border); cursor: pointer; padding: 0; background: none; overflow: hidden;">
+              </div>
+            </div>
+            <div class="picker-item" style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 0.7rem; color: var(--text-muted);">Icon SVG</span>
+              <div class="color-picker-subrow" style="display: flex; align-items: center; gap: 6px;">
+                <input type="color" id="customColorIconSvg" oninput="updateCustomThemeColor('pillIconColor', this.value)" style="width: 28px; height: 28px; border-radius: 0%; border: 1px solid var(--border); cursor: pointer; padding: 0; background: none; overflow: hidden;">
+              </div>
+            </div>
+            <div class="picker-item" style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 0.7rem; color: var(--text-muted);">Label text</span>
+              <div class="color-picker-subrow" style="display: flex; align-items: center; gap: 6px;">
+                <input type="color" id="customColorLabel" oninput="updateCustomThemeColor('pillLabelColor', this.value)" style="width: 28px; height: 28px; border-radius: 0%; border: 1px solid var(--border); cursor: pointer; padding: 0; background: none; overflow: hidden;">
+              </div>
+            </div>
+            <div class="picker-item" style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 0.7rem; color: var(--text-muted);">Handle text</span>
+              <div class="color-picker-subrow" style="display: flex; align-items: center; gap: 6px;">
+                <input type="color" id="customColorHandle" oninput="updateCustomThemeColor('pillHandleColor', this.value)" style="width: 28px; height: 28px; border-radius: 0%; border: 1px solid var(--border); cursor: pointer; padding: 0; background: none; overflow: hidden;">
+              </div>
+            </div>
+            <div class="picker-item" style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 0.7rem; color: var(--text-muted);">Border/Glow</span>
+              <div class="color-picker-subrow" style="display: flex; align-items: center; gap: 6px;">
+                <input type="color" id="customColorBorder" oninput="updateCustomThemeColor('pillBorderColor', this.value)" style="width: 28px; height: 28px; border-radius: 0%; border: 1px solid var(--border); cursor: pointer; padding: 0; background: none; overflow: hidden;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Animation Settings -->
+      <section class="control-group">
+        <div class="control-group-title">
+          <span>Animation & Timing</span>
+          <span>⚡</span>
+        </div>
+        <div class="control-row">
+          <label for="transitionType">Transition Animation</label>
+          <select id="transitionType" onchange="updateAnimationSetting('transitionType', this.value)">
+            <option value="slideleft" selected>Elegant Slide Left</option>
+            <option value="slideright">Elegant Slide Right</option>
+			<option value="slideup">Elegant Slide Up</option>
+            <option value="slidedown">Elegant Slide Down</option>
+            <option value="fade">Pure Smooth Fade</option>
+            <option value="bounce">Springy Bounce & Zoom</option>
+            <option value="flip">3D Vertical Flip (Y)</option>
+            <option value="flipx">3D Horizontal Flip (X)</option>
+            <option value="zoom">Retro Zoom Out/In</option>
+            <option value="roll">Rolling Slide Wheel</option>
+            <option value="skew">Glitchy Skew Slide (Right to Left)</option>
+            <option value="skewltr">Glitchy Skew Slide (Left to Right)</option>
+            <option value="blur">Smooth Defocus Blur</option>
+            <option value="spin">Spiral Vortex Spin</option>
+            <option value="shutter">Vertical Curtain Shutter</option>
+            <option value="elastic">Playful Elastic Squash</option>
+          </select>
+        </div>
+        <div class="control-row">
+          <label for="stayDuration">Stay Duration (Seconds)</label>
+          <div class="range-container">
+            <input type="range" id="stayDuration" min="2" max="25" step="1" value="6" oninput="updateAnimationSetting('stayDuration', this.value)">
+            <span class="range-val" id="stayDurationVal">6s</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <div class="switch-row">
+            <div>
+              <strong>Auto-Rotate Socials</strong>
+              <div style="font-size: 0.7rem; color: var(--text-muted)">Cycles platforms automatically</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="autoRotate" checked onchange="updateAnimationSetting('autoRotate', this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Social Media Accounts Editor -->
+      <section class="control-group">
+        <div class="control-group-title">
+          <span>Rotate Platforms List</span>
+          <span>📌</span>
+        </div>
+        <div class="accounts-list" id="accountsListContainer">
+          <!-- Dynamically populated card items -->
+        </div>
+        <button class="btn btn-secondary" onclick="addSocialPlatform()" style="width: 100%; justify-content: center; font-size: 0.8rem;">
+          ➕ Add New Account Entry
+        </button>
+      </section>
+
+      <!-- Aesthetics Customizer -->
+      <section class="control-group">
+        <div class="control-group-title">
+          <span>Pill Aesthetics</span>
+          <span>📐</span>
+        </div>
+        <div class="control-row">
+          <label for="fontSelect">Typography Font</label>
+          <select id="fontSelect" onchange="updateDesignSetting('font', this.value)">
+            <option value="'Sniglet', sans-serif">Cute Bubble (Sniglet)</option>
+            <option value="'Fredoka', sans-serif">Playful Rounded (Fredoka)</option>
+            <option value="'Inter', sans-serif">Clean Modern (Inter)</option>
+            <option value="'Nunito', sans-serif">Soft & Warm (Nunito)</option>
+            <option value="'Quicksand', sans-serif">Warm Geometric (Quicksand)</option>
+            <option value="'Orbitron', sans-serif">Cyber Sci-Fi (Orbitron)</option>
+            <option value="'Share Tech Mono', monospace">Digital (Tech Mono)</option>
+            <option value="'Noto Sans JP', sans-serif">Noto Sans Japanese</option>
+          </select>
+        </div>
+        <div class="control-row">
+          <label for="iconShape">Icon Bracket Shape</label>
+          <select id="iconShape" onchange="updateDesignSetting('iconShape', this.value)">
+            <option value="circle">Perfect Circle (Default)</option>
+            <option value="rounded-square">Squircle (Rounded Rectangle)</option>
+            <option value="square">Sharp Square</option>
+            <option value="off">Off (No background frame)</option>
+          </select>
+        </div>
+        <div class="control-row">
+          <label for="pillScale">Pill Overall Scale</label>
+          <div class="range-container">
+            <input type="range" id="pillScale" min="0.6" max="2" step="0.1" value="1.1" oninput="updateDesignSetting('scale', this.value)">
+            <span class="range-val" id="pillScaleVal">1.1x</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <label for="glowIntensity">Glow intensity (Bloom)</label>
+          <div class="range-container">
+            <input type="range" id="glowIntensity" min="0" max="20" step="1" value="6" oninput="updateDesignSetting('glow', this.value)">
+            <span class="range-val" id="glowIntensityVal">6px</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <label for="borderWidth">Border Thickness</label>
+          <div class="range-container">
+            <input type="range" id="borderWidth" min="0" max="6" step="1" value="1" oninput="updateDesignSetting('borderWidth', this.value)">
+            <span class="range-val" id="borderWidthVal">1px</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <label for="borderRadius">Pill Corner Radius</label>
+          <div class="range-container">
+            <input type="range" id="borderRadius" min="0" max="30" step="1" value="30" oninput="updateDesignSetting('borderRadius', this.value)">
+            <span class="range-val" id="borderRadiusVal">30px</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick OBS Guide inside sidebar -->
+      <div class="setup-guide-card">
+        <strong>💡 Stream Setup Tip:</strong><br><br>
+        <ul class="setup-steps">
+          <li>Adjust colors and re-order accounts.</li>
+          <li>Your settings are saved locally but I do recommend to just download the HTML.</li>
+          <li>Set screen backdrop to <strong>Chroma Key</strong> or <strong>Other Color</strong> before overlay capture.</li>
+			<br>
+		  <li>It should work for OBS Studio & XSplit.</li>
+		  <li>But if it doesn't work, then let me know!</li>
+		  <li>I'll do more, if I got bored</span>
+		</ul>
+		
+      </div>
+    </aside>
+
+    <!-- Workspace Preview area -->
+    <main class="main-workspace">
+      <!-- Workspace Toolbar -->
+      <div class="workspace-toolbar">
+        <div class="toolbar-title">
+          <span>🖥️</span> Live Stream Screen Preview Area
+        </div>
+        <div class="toolbar-actions" style="display: flex; align-items: center; gap: 12px;">
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Monitor Backdrop:</span>
+          <div class="bg-selector-grid">
+            <div class="bg-option bg-dark" title="Dark Room" onclick="changeScreenBg('dark')"></div>
+            <div class="bg-option bg-greenscreen" title="Green Screen (Chroma Key)" onclick="changeScreenBg('greenscreen')"></div>
+            <div class="bg-custom-wrapper" style="position: relative; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer;" title="Custom Hex Background Color">
+              <input type="color" id="bgCustomColor" value="#1c1f26" oninput="changeScreenBg('custom', this.value)" style="position: absolute; width: 150%; height: 150%; cursor: pointer; border: none; padding: 0; background: none;">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview Screen container -->
+      <div class="screen-container" id="workspaceScreenContainer">
+        <div class="virtual-screen bg-greenscreen" id="previewMonitor">
+          <!-- Overlay Viewport containing the actual rotating card -->
+          <div class="overlay-viewport" id="overlayViewport">
+            <div class="social-pill" id="previewPill">
+              <!-- Left Icon Circle -->
+              <div class="social-icon-wrapper" id="pillIconWrapper">
+                <!-- SVG Icon loaded dynamically -->
+              </div>
+              
+              <!-- Content text block -->
+              <div class="social-text-block" id="pillTextBlock">
+                <span class="social-label" id="pillLabel">find me at</span>
+                <span class="social-handle" id="pillHandle">my00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Playback buttons below screen -->
+      <div class="workspace-controls">
+        <button class="btn btn-secondary" onclick="manualTransition('prev')" title="Previous Platform">
+          Previous
+        </button>
+        <button class="btn btn-primary" id="playPauseBtn" onclick="togglePlayPause()" style="min-width: 110px; justify-content: center;">
+          Play/Pause Animation
+        </button>
+        <button class="btn btn-secondary" onclick="manualTransition('next')" title="Next Platform">
+          Next
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Exit OBS mode button -->
+  <button class="btn btn-primary exit-obs-mode-btn" onclick="exitObsMode()">
+    <span>🚪</span> Exit Overlay Mode (or Press ESC)
+  </button>
+
+  <!-- Detailed setup modal guide dialog -->
+  <div id="setupModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background-color:rgba(0,0,0,0.85); z-index:99999; align-items:center; justify-content:center; padding: 20px;">
+    <div style="background-color: var(--bg-sidebar-light); border: 1px solid var(--border); border-radius: var(--radius); max-width: 600px; width:100%; box-shadow: var(--shadow); overflow:hidden;">
+      <div style="padding: 20px; border-bottom: 1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0; font-size:1.2rem;">📣 Socials Rotator OBS Setup</h2>
+        <button onclick="toggleSetupModal()" style="background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+      </div>
+      <div style="padding: 20px; overflow-y:auto; max-height: 70vh;">
+        <ol class="setup-steps" style="font-size: 0.9rem;">
+          <li style="margin-bottom: 12px;"><strong>Download/Save this HTML file</strong> locally onto your streaming computer.</li>
+          <li style="margin-bottom: 12px;">Open OBS Studio and navigate to your target scene.</li>
+          <li style="margin-bottom: 12px;">Under **Sources**, click **`+`** and select **`Browser`**. Name it "Social Media Rotating" or whatever you want.</li>
+          <li style="margin-bottom: 12px;">Check the **"Local file"** checkbox and browse to select this saved HTML file.</li>
+          <li style="margin-bottom: 12px;">Set both **Width** to <code>1920</code> and **Height** to <code>1080</code> (or your stream's canvas size). This allows full bleed edge-to-edge alignment!</li>
+          <li style="margin-bottom: 12px;">If you want to edit platform list, names, or custom colors inside OBS: right-click your browser source in OBS and select **"Interact"**!</li>
+        </ol>
+      </div>
+      <div style="padding: 16px 20px; border-top: 1px solid var(--border); display:flex; justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="toggleSetupModal()">Close Guide</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // In-memory brand SVGs
+    const PLATFORM_ICONS = {
+      twitter: `<svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`,
+      twitch: `<svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>`,
+      youtube: `<svg viewBox="0 0 24 24"><path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.517 3.545 12 3.545 12 3.545s-7.517 0-9.388.507a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.871.507 9.388.507 9.388.507s7.517 0 9.388-.507a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`,
+      instagram: `<svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>`,
+      tiktok: `<svg viewBox="0 0 24 24"><path d="M19.589 6.686a4.866 4.866 0 0 1-3.296-1.17 4.795 4.795 0 0 1-1.412-3.216h-3.003v13.791a2.894 2.894 0 1 1-4.307-2.513l.004-3.151a5.952 5.952 0 1 0 7.306 5.664V9.528a11.1 11.1 0 0 0 5.617 1.597V8.122a7.994 7.994 0 0 1-1.077-.123 8.16 8.16 0 0 1-3.13-1.313z"/></svg>`,
+      kick: `<svg viewBox="0 0 24 24"><path d="M3 3h4.5v18H3V3zm9.5 5.5h-4.5v3.5h4.5V8.5zm3.5-4.5h-4.5v4.5H16V4zm4.5-1h-4.5v4.5h4.5V3zm-4.5 9h-4.5v3.5h4.5v-3.5zm3.5 3.5h-4.5V20H18v-4.5zm4.5 1h-4.5V21h4.5v-3.5z"/></svg>`,
+      discord: `<svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.093 13.093 0 0 1-1.873-.894.077.077 0 0 1-.008-.128c.126-.093.252-.19.372-.287a.075.075 0 0 1 .077-.011c3.92 1.793 8.18 1.793 12.061 0a.073.073 0 0 1 .078.009c.12.099.246.195.373.289a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 1-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.156-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.156 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.156-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.156 2.418z"/></svg>`,
+      custom: `<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`
+    };
+
+    // Style presets (Lavender slate, Cozy pink, Lime hacker, Sleek navy)
+    const THEME_PRESETS = {
+      purple: {
+        pillBg: '#606497',
+        pillIconBg: '#7b84bf',
+        pillIconColor: '#ffffff',
+        pillLabelColor: '#7b84bf',
+        pillHandleColor: '#ffffff',
+        pillDotsColor: '#7b84bf',
+        pillBorderColor: '#6e73aa',
+        font: "'Sniglet', sans-serif"
+      },
+      pink: {
+        pillBg: '#f29bb2',
+        pillIconBg: '#eb6383',
+        pillIconColor: '#ffffff',
+        pillLabelColor: '#ffffff',
+        pillHandleColor: '#ffffff',
+        pillDotsColor: '#eb6383',
+        pillBorderColor: '#eb6383',
+        font: "'Nunito', sans-serif"
+      },
+      dark: {
+        pillBg: '#2c2e3e',
+        pillIconBg: '#494c62',
+        pillIconColor: '#d8f8b7',
+        pillLabelColor: '#94a3b8',
+        pillHandleColor: '#d8f8b7',
+        pillDotsColor: '#494c62',
+        pillBorderColor: '#3d405b',
+        font: "'Orbitron', sans-serif"
+      },
+      navy: {
+        pillBg: '#1d243c',
+        pillIconBg: '#24335c',
+        pillIconColor: '#aaffe3',
+        pillLabelColor: '#aaffe3',
+        pillHandleColor: '#ffffff',
+        pillDotsColor: '#24335c',
+        pillBorderColor: '#2d3e75',
+        font: "'Inter', sans-serif"
+      }
+    };
+
+    // Initial state
+    let state = {
+      presetName: 'purple',
+      transitionType: 'slideleft',
+      stayDuration: 6,
+      autoRotate: true,
+      font: "'Sniglet', sans-serif",
+      iconShape: 'circle',
+      scale: 1.1,
+      glow: 6,
+      borderWidth: 1,
+      borderRadius: 30,
+      customTheme: {
+        pillBg: '#606497',
+        pillIconBg: '#7b84bf',
+        pillIconColor: '#ffffff',
+        pillLabelColor: '#ffffff',
+        pillHandleColor: '#ffffff',
+        pillBorderColor: '#6e73aa'
+      },
+      
+      // Social Platforms List (Order & Configuration)
+      platforms: [
+        { id: '1', type: 'twitter', label: 'find me at', handle: 'myuudon', colorBg: '#606497', colorIconBg: '#7b84bf', colorText: '#ffffff' },
+        { id: '2', type: 'twitch', label: 'and this is a very very long label', handle: 'andthisisgoing_beaveryverylongusernamehandle', colorIconBg: '#7b84bf', colorText: '#ffffff' },
+      ]
+    };
+
+    let currentIndex = 0;
+    let rotationTimer = null;
+    let isPlaying = true;
+
+    const STORAGE_KEY = 'streamsocials_obs_setup';
+
+    // Save and Load logic
+    function saveSetup() {
+      try {
+        const payload = JSON.stringify(state);
+        try {
+          localStorage.setItem(STORAGE_KEY, payload);
+        } catch (e) {}
+        const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
+        document.cookie = `${STORAGE_KEY}=${encodeURIComponent(payload)}; expires=${expires}; path=/; SameSite=Lax`;
+      } catch (err) {
+        console.warn('Could not save configuration:', err);
+      }
+    }
+
+    function loadSetup() {
+      try {
+        let savedRaw = null;
+        try {
+          savedRaw = localStorage.getItem(STORAGE_KEY);
+        } catch (e) {}
+
+        if (!savedRaw && document.cookie) {
+          const cookieMatch = document.cookie.match(new RegExp('(?:^|; )' + STORAGE_KEY + '=([^;]*)'));
+          if (cookieMatch) {
+            savedRaw = decodeURIComponent(cookieMatch[1]);
+          }
+        }
+
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && typeof parsed === 'object') {
+            state = Object.assign(state, parsed);
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load configuration:', err);
+      }
+    }
+
+    // Initialize/Sync UI controls
+    function syncUIFromState() {
+      // Sync Preset Themes grid selection styling
+      document.querySelectorAll('.theme-card').forEach(card => card.classList.remove('active'));
+      const activeThemeBtn = document.getElementById(`theme-${state.presetName}`);
+      if (activeThemeBtn) activeThemeBtn.classList.add('active');
+
+      // Sync ranges & selectors
+      document.getElementById('transitionType').value = state.transitionType;
+      document.getElementById('stayDuration').value = state.stayDuration;
+      document.getElementById('stayDurationVal').textContent = state.stayDuration + 's';
+      document.getElementById('autoRotate').checked = state.autoRotate;
+
+      document.getElementById('fontSelect').value = state.font;
+      document.getElementById('iconShape').value = state.iconShape;
+      document.getElementById('pillScale').value = state.scale;
+      document.getElementById('pillScaleVal').textContent = state.scale + 'x';
+      document.getElementById('glowIntensity').value = state.glow;
+      document.getElementById('glowIntensityVal').textContent = state.glow + 'px';
+      document.getElementById('borderWidth').value = state.borderWidth;
+      document.getElementById('borderWidthVal').textContent = state.borderWidth + 'px';
+      document.getElementById('borderRadius').value = state.borderRadius;
+      document.getElementById('borderRadiusVal').textContent = state.borderRadius + 'px';
+
+      // Sync custom theme color pickers if custom theme is loaded
+      if (state.customTheme) {
+        document.getElementById('customColorPillBg').value = state.customTheme.pillBg;
+        document.getElementById('customColorIconBg').value = state.customTheme.pillIconBg;
+        document.getElementById('customColorIconSvg').value = state.customTheme.pillIconColor;
+        document.getElementById('customColorLabel').value = state.customTheme.pillLabelColor;
+        document.getElementById('customColorHandle').value = state.customTheme.pillHandleColor;
+        document.getElementById('customColorBorder').value = state.customTheme.pillBorderColor;
+      }
+
+      renderPlatformsListControls();
+      applyStyleVariables();
+      renderPillData();
+      startRotationTimer();
+    }
+
+    // Render list builder items in side-panel
+    function renderPlatformsListControls() {
+      const container = document.getElementById('accountsListContainer');
+      container.innerHTML = '';
+
+      state.platforms.forEach((platform, index) => {
+        const item = document.createElement('div');
+        item.className = 'account-item';
+        item.innerHTML = `
+          <div class="account-item-header">
+            <span class="account-drag-info">
+              <span>📍</span> Account #${index + 1}
+            </span>
+            <div style="display: flex; gap: 4px;">
+              <button class="btn btn-secondary" onclick="movePlatform(${index}, -1)" style="padding: 4px 8px; font-size: 0.75rem;" title="Move Up">▲</button>
+              <button class="btn btn-secondary" onclick="movePlatform(${index}, 1)" style="padding: 4px 8px; font-size: 0.75rem;" title="Move Down">▼</button>
+              <button class="btn btn-danger" onclick="deletePlatform(${index})" style="padding: 4px 8px; font-size: 0.75rem;" title="Delete Account">✖</button>
+            </div>
+          </div>
+
+          <div class="account-row-inputs">
+            <div>
+              <label style="font-size: 0.75rem;">Platform</label>
+              <select onchange="updatePlatformField(${index}, 'type', this.value)" style="padding: 6px 10px; font-size: 0.8rem;">
+                <option value="twitter" ${platform.type === 'twitter' ? 'selected' : ''}>Twitter / X</option>
+                <option value="twitch" ${platform.type === 'twitch' ? 'selected' : ''}>Twitch</option>
+                <option value="youtube" ${platform.type === 'youtube' ? 'selected' : ''}>YouTube</option>
+                <option value="instagram" ${platform.type === 'instagram' ? 'selected' : ''}>Instagram</option>
+                <option value="tiktok" ${platform.type === 'tiktok' ? 'selected' : ''}>TikTok</option>
+                <option value="kick" ${platform.type === 'kick' ? 'selected' : ''}>Kick</option>
+                <option value="discord" ${platform.type === 'discord' ? 'selected' : ''}>Discord</option>
+                <option value="custom" ${platform.type === 'custom' ? 'selected' : ''}>Other</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 0.75rem;">Label Prefix</label>
+              <input type="text" value="${platform.label}" oninput="updatePlatformField(${index}, 'label', this.value)" placeholder="e.g. follow me" style="padding: 6px 10px; font-size: 0.8rem;">
+            </div>
+          </div>
+
+          <div class="control-row" style="margin-bottom: 0;">
+            <label style="font-size: 0.75rem;">Username Handle</label>
+            <input type="text" value="${platform.handle}" oninput="updatePlatformField(${index}, 'handle', this.value)" placeholder="myuudon" style="padding: 6px 10px; font-size: 0.8rem;">
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // Add, Move, Delete platforms
+    function addSocialPlatform() {
+      const newId = (state.platforms.length + 1).toString();
+      // Use current preset colors
+      const theme = THEME_PRESETS[state.presetName];
+      state.platforms.push({
+        id: newId,
+        type: 'twitter',
+        label: 'follow me',
+        handle: 'myuudon',
+        colorBg: theme.pillBg,
+        colorIconBg: theme.pillIconBg,
+        colorText: theme.pillHandleColor
+      });
+      renderPlatformsListControls();
+      renderPillData();
+      saveSetup();
+    }
+
+    function deletePlatform(index) {
+      if (state.platforms.length <= 1) {
+        alert('You must have at least one social media account to rotate!');
+        return;
+      }
+      state.platforms.splice(index, 1);
+      if (currentIndex >= state.platforms.length) {
+        currentIndex = 0;
+      }
+      renderPlatformsListControls();
+      renderPillData();
+      saveSetup();
+    }
+
+    function movePlatform(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= state.platforms.length) return;
+      const temp = state.platforms[index];
+      state.platforms[index] = state.platforms[targetIndex];
+      state.platforms[targetIndex] = temp;
+      renderPlatformsListControls();
+      renderPillData();
+      saveSetup();
+    }
+
+    function updatePlatformField(index, field, value) {
+      state.platforms[index][field] = value;
+      renderPillData();
+      saveSetup();
+    }
+
+    // Apply design variables to live scroller card
+    function applyStyleVariables() {
+      const theme = (state.presetName === 'custom' && state.customTheme) ? state.customTheme : THEME_PRESETS[state.presetName];
+      const pill = document.getElementById('previewPill');
+      
+      // Update styling variables in DOM element style
+      pill.style.setProperty('--pill-bg', theme.pillBg);
+      pill.style.setProperty('--pill-icon-bg', theme.pillIconBg);
+      pill.style.setProperty('--pill-icon-color', theme.pillIconColor);
+      pill.style.setProperty('--pill-label-color', theme.pillLabelColor);
+      pill.style.setProperty('--pill-handle-color', theme.pillHandleColor);
+
+      pill.style.setProperty('--pill-border-color', theme.pillBorderColor);
+      pill.style.setProperty('--pill-border-width', state.borderWidth + 'px');
+      pill.style.setProperty('--pill-glow-intensity', state.glow + 'px');
+
+      // Global font & scale customization
+      pill.style.fontFamily = state.font;
+      pill.style.setProperty('--pill-scale', state.scale);
+      pill.style.boxShadow = `0 0 ${state.glow}px var(--pill-border-color), 0 10px 30px rgba(0,0,0,0.25)`;
+
+      // Icon container border-radius & width adjustments (keep standard 44px width always)
+      const iconWrapper = document.getElementById('pillIconWrapper');
+      iconWrapper.style.width = '44px';
+      
+      if (state.iconShape === 'off') {
+        iconWrapper.style.borderRadius = '0';
+        iconWrapper.style.backgroundColor = 'transparent';
+      } else {
+        if (state.iconShape === 'circle') {
+          iconWrapper.style.borderRadius = '50%';
+        } else if (state.iconShape === 'rounded-square') {
+          iconWrapper.style.borderRadius = '12px';
+        } else {
+          iconWrapper.style.borderRadius = '0';
+        }
+        iconWrapper.style.backgroundColor = '';
+      }
+
+      // Main Pill border-radius slider customization
+      pill.style.borderRadius = state.borderRadius + 'px';
+    }
+
+    // Swap active preset theme
+    function applyThemePreset(themeName) {
+      state.presetName = themeName;
+      state.font = THEME_PRESETS[themeName].font;
+
+      // Deactivate/Reactivate theme grid cards
+      document.querySelectorAll('.theme-card').forEach(card => card.classList.remove('active'));
+      document.getElementById(`theme-${themeName}`).classList.add('active');
+
+      // Update selector
+      document.getElementById('fontSelect').value = state.font;
+
+      applyStyleVariables();
+      saveSetup();
+    }
+
+    // Custom theme real-time color updater
+    function updateCustomThemeColor(key, val) {
+      state.presetName = 'custom';
+      if (!state.customTheme) {
+        state.customTheme = {
+          pillBg: '#606497',
+          pillIconBg: '#7b84bf',
+          pillIconColor: '#ffffff',
+          pillLabelColor: '#ffffff',
+          pillHandleColor: '#ffffff',
+          pillBorderColor: '#6e73aa'
+        };
+      }
+      state.customTheme[key] = val;
+
+      // Deactivate all preset buttons
+      document.querySelectorAll('.theme-card').forEach(card => card.classList.remove('active'));
+
+      applyStyleVariables();
+      saveSetup();
+    }
+
+    // Setting update wrappers
+    function updateAnimationSetting(key, val) {
+      if (key === 'stayDuration') {
+        state.stayDuration = parseInt(val);
+        document.getElementById('stayDurationVal').textContent = val + 's';
+        startRotationTimer();
+      } else if (key === 'autoRotate') {
+        state.autoRotate = val;
+        startRotationTimer();
+      } else {
+        state[key] = val;
+      }
+      saveSetup();
+    }
+
+    // Design Customizations
+    function updateDesignSetting(key, val) {
+      if (key === 'scale') {
+        state.scale = parseFloat(val);
+        document.getElementById('pillScaleVal').textContent = val + 'x';
+      } else if (key === 'glow') {
+        state.glow = parseInt(val);
+        document.getElementById('glowIntensityVal').textContent = val + 'px';
+      } else if (key === 'borderWidth') {
+        state.borderWidth = parseInt(val);
+        document.getElementById('borderWidthVal').textContent = val + 'px';
+      } else if (key === 'borderRadius') {
+        state.borderRadius = parseInt(val);
+        document.getElementById('borderRadiusVal').textContent = val + 'px';
+      } else {
+        state[key] = val;
+      }
+      applyStyleVariables();
+      saveSetup();
+    }
+
+    // Render currently active platform item in scroller
+    function renderPillData() {
+      if (state.platforms.length === 0) return;
+      const current = state.platforms[currentIndex];
+
+      // Insert SVG icon
+      const wrapper = document.getElementById('pillIconWrapper');
+      wrapper.innerHTML = PLATFORM_ICONS[current.type] || PLATFORM_ICONS.custom;
+
+      // Set label & handle text
+      document.getElementById('pillLabel').textContent = current.label;
+      document.getElementById('pillHandle').textContent = current.handle;
+
+      applyStyleVariables();
+    }
+
+    // Smooth Slide/Stretch transitions
+    function triggerSlideTransition(direction = 'next') {
+      const pill = document.getElementById('previewPill');
+      const animClass = `pill-anim-${state.transitionType}`;
+      
+      // Set baseline state classes
+      pill.className = `social-pill ${animClass}`;
+      
+      // Force reflow so browser registers the starting state before exit animation
+      void pill.offsetWidth;
+      
+      // 1. Add exiting class
+      pill.classList.add('anim-exit');
+
+      setTimeout(() => {
+        // 2. Increment platform pointer
+        if (direction === 'next') {
+          currentIndex = (currentIndex + 1) % state.platforms.length;
+        } else {
+          currentIndex = (currentIndex - 1 + state.platforms.length) % state.platforms.length;
+        }
+
+        renderPillData();
+
+        // 3. Swap state to enter anim
+        pill.classList.remove('anim-exit');
+        pill.classList.add('anim-enter');
+
+        setTimeout(() => {
+          pill.classList.remove('anim-enter');
+          pill.classList.remove(animClass);
+        }, 400); // Matches transition scale curve
+      }, 400);
+    }
+
+    // Timer & cycle controls
+    function startRotationTimer() {
+      clearInterval(rotationTimer);
+      if (state.autoRotate && isPlaying) {
+        rotationTimer = setInterval(() => {
+          triggerSlideTransition('next');
+        }, state.stayDuration * 1000);
+      }
+    }
+
+    function togglePlayPause() {
+      isPlaying = !isPlaying;
+      const btn = document.getElementById('playPauseBtn');
+      if (isPlaying) {
+        btn.innerHTML = '<span>⏸️</span> Pause';
+        startRotationTimer();
+      } else {
+        btn.innerHTML = '<span>▶️</span> Play';
+        clearInterval(rotationTimer);
+      }
+    }
+
+    function manualTransition(dir) {
+      // Pause timer briefly during manual interaction
+      clearInterval(rotationTimer);
+      triggerSlideTransition(dir);
+      startRotationTimer();
+    }
+
+    // Monitor backdrop background selectors
+    function changeScreenBg(mode, customHex = null) {
+      const monitor = document.getElementById('previewMonitor');
+      const backdrop = document.getElementById('previewBackdrop');
+      monitor.className = 'virtual-screen';
+      monitor.style.backgroundColor = '';
+
+      if (mode === 'dark') {
+        monitor.classList.add('bg-dark');
+        backdrop.style.opacity = '0.06';
+      } else if (mode === 'greenscreen') {
+        monitor.classList.add('bg-greenscreen');
+        backdrop.style.opacity = '0';
+      } else if (mode === 'custom') {
+        monitor.style.backgroundColor = customHex;
+        backdrop.style.opacity = '0.06';
+      }
+
+      document.querySelectorAll('.bg-option').forEach(el => el.classList.remove('active'));
+      const activeBtn = document.querySelector(`.bg-${mode}`);
+      if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    // OBS Studio Viewports & fullscreen triggers
+    function enterObsMode() {
+      document.body.classList.add('obs-mode');
+      
+      const toast = document.createElement('div');
+      toast.className = 'obs-indicator-toast';
+      toast.id = 'obsModeToast';
+      toast.innerHTML = `
+        <span>💡</span>
+        <span>OBS Mode Active. Press <strong>ESC</strong> or hover the bottom edge to reveal the settings panel.</span>
+      `;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        if (toast) toast.remove();
+      }, 6000);
+    }
+
+    function exitObsMode() {
+      document.body.classList.remove('obs-mode');
+      const toast = document.getElementById('obsModeToast');
+      if (toast) toast.remove();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        exitObsMode();
+      }
+    });
+
+    function toggleSetupModal() {
+      const modal = document.getElementById('setupModal');
+      const cur = modal.style.display;
+      modal.style.display = cur === 'flex' ? 'none' : 'flex';
+    }
+
+    // Download current setup as fully stand-alone HTML file
+    function downloadAsHtml() {
+      const docContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([docContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'socials_overlay.html';
+      document.body.appendChild(a);
+      a.click();
+      
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 100);
+    }
+
+    // Startup Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSetup();
+      syncUIFromState();
+    });
+  </script>
+</body>
+</html>
